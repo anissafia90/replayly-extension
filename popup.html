@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Replayly Bug Recorder</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        width: 350px;
+        padding: 16px;
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .container {
+        background: rgba(0, 0, 0, 0.7);
+        border-radius: 10px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .icon {
+        font-size: 24px;
+      }
+
+      .description {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+      }
+
+      #startBtn {
+        background: linear-gradient(to right, #00b09b, #96c93d);
+        color: white;
+      }
+
+      #startBtn:hover {
+        background: linear-gradient(to right, #00917a, #82b434);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      #stopBtn {
+        background: linear-gradient(to right, #8a2387, #f27121, #e94057);
+        color: white;
+        opacity: 0.9;
+      }
+
+      #stopBtn:hover {
+        opacity: 1;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status {
+        text-align: center;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+        display: none;
+      }
+
+      .recording {
+        background-color: rgba(255, 0, 0, 0.2);
+        display: block;
+      }
+
+      .recording-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background-color: #ff4b2b;
+        border-radius: 50%;
+        margin-right: 8px;
+        animation: pulse 1.5s infinite;
+      }
+
+      .timer {
+        font-family: monospace;
+        font-size: 16px;
+        margin-left: 5px;
+      }
+
+      .footer {
+        text-align: center;
+        font-size: 12px;
+        opacity: 0.7;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .quality-options {
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+      }
+
+      .quality-options select {
+        width: 100%;
+        padding: 8px;
+        border-radius: 5px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        margin-top: 5px;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .instructions {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-size: 12px;
+      }
+
+      .instructions ul {
+        padding-left: 15px;
+        margin-top: 5px;
+      }
+
+      .instructions li {
+        margin-bottom: 5px;
+      }
+
+      .success-message {
+        background: rgba(0, 255, 0, 0.2);
+        padding: 10px;
+        border-radius: 6px;
+        text-align: center;
+        margin-top: 15px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>
+          <span class="icon"><i class="fas fa-bug"></i></span> Replayly Bug
+          Recorder
+        </h1>
+        <p class="description">Record your screen to report bugs easily</p>
+      </header>
+
+      <div class="status" id="status">
+        <span class="recording-dot"></span>
+        <span>Recording</span>
+        <span class="timer" id="timer">00:00</span>
+      </div>
+
+      <div class="quality-options">
+        <label>Recording Quality:</label>
+        <select id="qualitySelect">
+          <option value="high">High (1080p)</option>
+          <option value="medium" selected>Medium (720p)</option>
+          <option value="low">Low (480p)</option>
+        </select>
+      </div>
+
+      <div class="buttons">
+        <button id="startBtn">
+          <i class="fas fa-record-vinyl"></i> Start Recording
+        </button>
+        <button id="stopBtn" disabled>
+          <i class="fas fa-stop"></i> Stop Recording
+        </button>
+      </div>
+
+      <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i> Recording saved successfully!
+      </div>
+
+      <div class="instructions">
+        <p><strong>How to use:</strong></p>
+        <ul>
+          <li>Click "Start Recording"</li>
+          <li>Choose the window or screen you want to record</li>
+          <li>Click "Stop Recording" when finished</li>
+          <li>The video will download automatically</li>
+        </ul>
+      </div>
+
+      <div class="footer">
+        <p>With Replayly, bug reporting is easier</p>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
